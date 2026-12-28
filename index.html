@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>happy birthday</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#140f1d;color:#ffd9e8;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;display:flex;flex-direction:column;align-items:center;padding:24px 12px;overflow-x:hidden}
+pre{margin:0;font-family:inherit;line-height:1.15;white-space:pre}
+#banner{color:#ff8fbd;font-size:min(2.5vw,15px);text-shadow:0 0 8px #ff5c9e88}
+#cake{font-size:min(3.6vw,18px);margin-top:20px;cursor:pointer}
+.f{color:#ffd35c;text-shadow:0 0 10px #ffb300}
+.s{color:#8a809c}
+.h{color:#ff5c9e}
+button{font:inherit;background:none;color:#ffd9e8;border:1px dashed #ff8fbd;padding:8px 14px;margin:6px;cursor:pointer}
+button:hover,button:focus-visible{background:#ff8fbd;color:#140f1d}
+#hint{margin:14px 0;color:#b9a9cc;text-align:center;font-size:14px}
+#letter{text-align:left;max-width:600px;width:100%;white-space:pre-wrap;line-height:1.7;font-size:14px;border:1px dashed #6d5a86;padding:18px;margin-top:14px;}
+.drop{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.drop{display:none}}
+section{display:none;flex-direction:column;align-items:center;width:100%;text-align:center}
+section.on{display:flex}
+#banner{text-align:left}
+.icon{border:none;margin:10px}
+.icon pre{font-size:16px;text-align:left}
+#stage{font-size:min(4vw,18px);text-align:left;margin:10px 0;cursor:pointer;touch-action:manipulation;user-select:none}
+#hero{font-size:min(3.6vw,18px);text-align:left;margin-top:16px}
+#top{position:fixed;top:8px;right:8px;font-size:12px}
+.boom{position:fixed;pointer-events:none;font-size:20px;animation:boom 1.2s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}
+#blow{user-select:none;-webkit-user-select:none;touch-action:none}
+@media (prefers-reduced-motion:reduce){.boom{display:none}}
+/* phones and tablets */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#banner{font-size:clamp(8px,min(3vw,2vh),22px)}
+#hero,#cake,#stage{font-size:clamp(11px,min(4.4vw,2.6vh),28px)}
+.icon pre{font-size:clamp(14px,min(4.2vw,2.4vh),26px)}
+p,#hint{max-width:640px}
+@media (min-width:700px) and (min-height:600px){
+  button,p,#hint{font-size:20px}
+  #letter{font-size:19px;max-width:680px;padding:32px}
+  .icon{margin:20px 36px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #menu.on{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 24px}
+  #hero,#cake,#stage{font-size:clamp(9px,3.4vh,16px);margin:4px 0}
+  #banner{font-size:2vh}
+  #music{position:fixed;top:8px;right:max(8px,env(safe-area-inset-right))}
+  #menu p{width:100%;order:3}
+  p,#hint{margin:6px 0}
+  #party.on,#game.on{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:4px 24px}
+  #party #banner{grid-column:1/-1;justify-self:center}
+  #party #cake{grid-column:1;grid-row:2/span 3}
+  #party #hint,#party #ctrl,#party .back{grid-column:2;max-width:380px;justify-self:center}
+  #game #score{grid-column:1/-1}
+  #game #stage{grid-row:span 2}
+}
+@media (orientation:portrait) and (max-height:700px){
+  #party #cake{font-size:2.1vh}
+  #party #hint{margin:8px 0}
+  #party button{margin:3px}
+}
+</style>
+</head>
+<body>
+<button id="music">♪ bật nhạc</button>
+<section id="menu" class="on">
+<pre id="hero" aria-label="bánh sinh nhật 20 tuổi"></pre>
+<p>gửi yêu, emm chọn mọttt cáiii</p>
+<div>
+<button class="icon" id="goLetter" aria-label="thư"><pre> _________
+|\       /|
+|  \   /  |
+|    V    |
+|_________|</pre></button>
+<button class="icon h" id="goGame" aria-label="trái tim"><pre>  ***   ***
+ ***** *****
+  *********
+    *****
+      *</pre></button>
+</div>
+</section>
+
+<section id="mail">
+<div id="letter" lang="en"></div>
+<button class="back">[ quay lại ]</button>
+</section>
+
+<section id="game">
+<p id="score"></p>
+<pre id="stage" aria-label="trò chơi xếp bánh"></pre>
+<button id="drop">[ thả tầng bánh ]</button>
+<button class="back">[ quay lại ]</button>
+</section>
+
+<section id="party">
+<pre id="banner" aria-label="happy birthday"></pre>
+<pre id="cake"></pre>
+<p id="hint">còn một việc nữa: ước một điều rồi thổi nến nha</p>
+<div id="ctrl">
+<button id="mic">[ thổi thật vào micro ]</button>
+<button id="blow">[ hoặc nhấn giữ để thổi ]</button>
+</div>
+<button class="back">[ về đầu ]</button>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+// ---- banner
+const F={H:["#   #","#   #","#####","#   #","#   #"],A:[" ### ","#   #","#####","#   #","#   #"],P:["#### ","#   #","#### ","#    ","#    "],Y:["#   #"," # # ","  #  ","  #  ","  #  "],B:["#### ","#   #","#### ","#   #","#### "],I:["#####","  #  ","  #  ","  #  ","#####"],R:["#### ","#   #","#### ","#  # ","#   #"],T:["#####","  #  ","  #  ","  #  ","  #  "],D:["#### ","#   #","#   #","#   #","#### "]};
+const word=w=>[0,1,2,3,4].map(r=>[...w].map(c=>F[c][r]).join(" ")).join("\n");
+const center=(t,n)=>t.split("\n").map(l=>" ".repeat(Math.max(0,(n-l.length)>>1))+l).join("\n");
+$("banner").textContent=center(word("HAPPY"),47)+"\n\n"+word("BIRTHDAY");
+
+// ---- music (synthesised, no audio file needed)
+let ac,playing=false,timer;
+const N={G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
+const song="G4 .75 G4 .25 A4 1 G4 1 C5 1 B4 2 G4 .75 G4 .25 A4 1 G4 1 D5 1 C5 2 G4 .75 G4 .25 G5 1 E5 1 C5 1 B4 1 A4 2 F5 .75 F5 .25 E5 1 C5 1 D5 1 C5 2".split(" ");
+let nodes=[];
+function play(){
+  let t=ac.currentTime+.1;const beat=.5;nodes=[];
+  for(let i=0;i<song.length;i+=2){
+    const d=song[i+1]*beat,o=ac.createOscillator(),g=ac.createGain();
+    o.type="triangle";o.frequency.value=N[song[i]];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);nodes.push(o);t+=d;
+  }
+  timer=setTimeout(play,(t-ac.currentTime+1)*1000);
+}
+function setMusic(on){
+  playing=on;$("music").textContent=on?"♪ tắt nhạc":"♪ bật nhạc";
+  if(on){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();play()}
+  else{clearTimeout(timer);nodes.forEach(o=>{try{o.stop()}catch(e){}})}
+}
+
+$("music").onclick=()=>setMusic(!playing);
+const startMusic=()=>{if(!playing)setMusic(true)};
+
+let typer,mover,flicker,micStream,holder;
+function show(id){
+  clearInterval(typer);clearInterval(mover);clearInterval(flicker);clearInterval(holder);stopMic();
+  document.querySelectorAll("section").forEach(e=>e.classList.toggle("on",e.id===id));
+  scrollTo(0,0);
+}
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>show("menu"));
+
+// ---- letter
+const TEXT=`happy 20th birthday, my love, so our beloved little sweetheart has officially joined the almost thirty club. i have checked the number several times, there is no arguing with it, and if you want to file a complaint you have to let me kiss you first.
+
+you know, i miss you in a very messy way, i miss you while doing this and i miss you while doing that. then i want to kiss you, and i want to keep looking at you forever, but the trouble is you have to close your eyes to kiss, so i cant look. i keep thinking about this injustice and i still havent found a solution.
+
+i was going to go to sleep, really, but my request to sleep got sent back because it was missing my hearts signature, and my heart is over there with you.
+
+and by the way, dont believe those silly apps, you silly girl. they dont know how you smile or how you sulk, so who are they to tell you anything. if you want to know the future, ask me, i dont know anything either, but i plan to be there with you.
+
+i love you so much. i wish my wife a happy new year and a very healthy new age, healthy enough to keep arguing with me.`;
+$("goLetter").onclick=()=>{
+  show("mail");startMusic();let i=0;
+  typer=setInterval(()=>{i+=2;$("letter").textContent=TEXT.slice(0,i)+(i<TEXT.length?"█":"");if(i>=TEXT.length)clearInterval(typer)},45);
+};
+
+// ---- stacking game
+const W=29,FILL=["#","@","=","~","♥"];
+let tiers,width,x,dir,msg,over;
+const row=(left,w,ch)=>" ".repeat(left)+"["+ch.repeat(w-2)+"]"+" ".repeat(W-left-w);
+function draw(){
+  const lines=[];
+  lines.push(tiers.length<5?row(x,width,FILL[tiers.length]):" ".repeat(W));
+  for(let k=0;k<6-tiers.length;k++)lines.push(" ".repeat(W));
+  [...tiers].reverse().forEach(t=>lines.push(row(t.x,t.w,t.ch)));
+  lines.push("=".repeat(W));
+  $("stage").textContent=lines.join("\n");
+  $("score").textContent="tầng "+tiers.length+"/5. "+msg;
+}
+function startGame(){
+  show("game");tiers=[];width=19;x=0;dir=1;over=false;msg="chạm để thả cho khớp nha";
+  draw();
+  mover=setInterval(()=>{x+=dir;if(x<=0||x>=W-width){dir=-dir;x=Math.max(0,Math.min(x,W-width))}draw()},90);
+}
+function dropTier(){
+  if(over)return;
+  const base=tiers.length?tiers[tiers.length-1]:{x:5,w:19};
+  const l=Math.max(x,base.x),r=Math.min(x+width,base.x+base.w),w=r-l;
+  if(w<5){msg="trượt rồi, thử lại nè";draw();return}
+  msg=w===width?"khít luôn, giỏi quá":"được rồi, tiếp đi";
+  width=Math.max(w,7);
+  const left=Math.min(l,W-width);
+  tiers.push({x:left,w:width,ch:FILL[tiers.length]});
+  x=0;dir=1;draw();
+  if(tiers.length===5){over=true;clearInterval(mover);setTimeout(()=>{if(over&&$("game").classList.contains("on"))party()},900)}
+}
+$("goGame").onclick=()=>{startMusic();startGame()};
+$("drop").onclick=dropTier;
+$("stage").onpointerdown=dropTier;
+
+// ---- party and candle
+let power,tick=0;
+function heartBurst(){
+  const cx=innerWidth*(.15+Math.random()*.7),cy=innerHeight*(.1+Math.random()*.5);
+  for(let i=0;i<24;i++){
+    const s=document.createElement("span"),a=i/24*6.283,d=60+Math.random()*90;
+    s.className="boom";s.textContent="♥";
+    s.style.cssText=`left:${cx}px;top:${cy}px;color:${["#ff5c9e","#ff2e63","#ffd35c","#ff9ecb"][i%4]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1300);
+  }
+}
+function fireworks(n){for(let i=0;i<n;i++)setTimeout(heartBurst,i*350)}
+function drawCandle(){
+  const out=power>=100;
+  const flame=out?["  ♥   ♥ "," ♥  ♥  ♥","  ♥   ♥ ","    ♥   "]
+    :power>60?["        ","        ","    ,   ","   (.   "]
+    :power>25?["        ","    )   ","   ) )  ","   (_)  "]
+    :tick++%2?["    )   ","   ) \\  ","  ( ^ ) ","   \\_/  "]:["   (    ","   / (  ","  ( ^ ) ","   \\_/  "];
+  const pad=l=>"    "+l;
+  $("cake").innerHTML=`<span class="${out?"h":"f"}">${flame.map(pad).join("\n")}</span>\n`+
+    ["    |    ","    |    "].map(l=>pad(l)).join("\n")+"\n"+
+    ["     [#####]","    [@@@@@@@]","   [=========]","  [~~~~~~~~~~~]"," [♥♥♥♥♥♥♥♥♥♥♥♥♥]","================="].join("\n");
+}
+function party(){
+  show("party");power=0;tick=0;
+  $("ctrl").style.display="block";
+  $("hint").textContent="còn một việc nữa: ước một điều rồi thổi nến nha";
+  drawCandle();flicker=setInterval(drawCandle,220);fireworks(10);
+}
+function puff(v){
+  if(power>=100)return;
+  power=Math.min(100,power+v);drawCandle();
+  if(power>=100){
+    clearInterval(holder);stopMic();
+    $("ctrl").style.display="none";
+    $("hint").textContent="khói bay thành tim rồi, điều ước đã được gửi tới anh. chúc vợ yêu tuổi 20 thật khỏe, anh yêu em ♥";
+    fireworks(14);
+  }
+}
+function stopMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}}
+$("mic").onclick=async()=>{
+  if(micStream)return;
+  try{
+    setMusic(false);
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:false,echoCancellation:false,autoGainControl:false}});
+    if(!$("party").classList.contains("on")||power>=100){stream.getTracks().forEach(t=>t.stop());return}
+    micStream=stream;ac=ac||new(window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    const an=ac.createAnalyser();ac.createMediaStreamSource(stream).connect(an);
+    const buf=new Uint8Array(an.fftSize);
+    $("hint").textContent="thổi mạnh vào micro đi em...";
+    (function listen(){
+      if(micStream!==stream)return;
+      an.getByteTimeDomainData(buf);
+      const vol=Math.sqrt(buf.reduce((a,v)=>a+(v-128)**2,0)/buf.length);
+      if(vol>22){puff(3);if(power>=100)startMusic()}
+      requestAnimationFrame(listen);
+    })();
+  }catch(e){$("hint").textContent="micro chưa dùng được, em nhấn giữ nút bên dưới nha"}
+};
+const release=()=>clearInterval(holder);
+$("blow").onpointerdown=()=>{release();holder=setInterval(()=>puff(4),80)};
+["pointerup","pointerleave","pointercancel"].forEach(n=>$("blow").addEventListener(n,release));
+$("blow").onkeydown=e=>{if(e.key===" "||e.key==="Enter")puff(10)};
+$("blow").oncontextmenu=e=>e.preventDefault();
+
+// ---- cake on the first screen
+let beat=0;
+function drawHero(){
+  const row=[0,1,2,3,4].map(()=>`<span class="f">${beat++%3?"(":")"}</span>`).join("   ");
+  $("hero").innerHTML=[
+`       ${row}`,
+`       |   |   |   |   |`,
+`     __|___|___|___|___|__`,
+`    |~~~~~~~~~~~~~~~~~~~~~|`,
+`    |  <span class="h">♥</span>  2 0  t u ổ i  <span class="h">♥</span> |`,
+`  __|_____________________|__`,
+` |@@@@@@@@@@@@@@@@@@@@@@@@@@@|`,
+` |     my hamburger rat      |`,
+` |___________________________|`,
+`(_____________________________)`].join("\n");
+}
+drawHero();setInterval(drawHero,250);
+</script>
+</body>
+</html>
